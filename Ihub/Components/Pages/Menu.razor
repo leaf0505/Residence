@@ -1,0 +1,119 @@
+﻿@page "/Menu"
+@inject Ihub.IhubDbContext _context
+@using Ihub.Models
+@using Microsoft.EntityFrameworkCore
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<div class="text-center my-5 fade-in">
+    <i class="bi bi-fork display-4 text-gold"></i>
+    <h2 class="display-3 fw-bold stylish-title">Menu</h2>
+    <div class="decor-line mx-auto"></div>
+</div>
+
+
+@if (plats == null)
+{
+    <p class="text-center"><em>Chargement du menu...</em></p>
+}
+else if (!plats.Any())
+{
+    <div class="alert alert-warning text-center shadow">Aucun plat disponible pour l’instant.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var plat in plats)
+        {
+            <div class="col fade-in">
+                <div class="card menu-card border-0 h-100 overflow-hidden d-flex flex-column">
+
+                    <!-- Image -->
+                    <div class="menu-img-container">
+                        <img src="@($"images/{plat.Nom.Replace(" ", "").ToLower()}.jpg")"
+                             class="menu-img"
+                             alt="@plat.Nom"
+                             onerror="this.src='images/default.jpg'">
+                    </div>
+
+                    <!-- Contenu -->
+                    <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
+                        <div>
+                            <h5 class="card-title fw-bold">@plat.Nom</h5>
+                            <p class="card-text text-muted small">@plat.Ingredients</p>
+                        </div>
+
+                        <button class="btn btn-dark rounded-pill px-4 mt-auto"
+                                @onclick="() => OpenModal(plat)">
+                            Savoir plus
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- Modal-->
+@if (selectedPlat != null)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color:rgba(0,0,0,0.6);">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content rounded-4 shadow-lg">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">@selectedPlat.Nom</h5>
+                    <button type="button" class="btn-close" @onclick="CloseModal"></button>
+                </div>
+                <div class="modal-body">
+                    <h6 class="fw-bold mt-3">Ingrédients</h6>
+                    <p class="text-muted nt-3">@selectedPlat.Ingredients</p>
+                    <h6 class="fw-bold mt-3">Valeurs nutritives</h6>
+                    <ul class="list-group list-group-flush text-start small">
+                        @if (selectedPlat.Valeurs != null)
+                        {
+                            @foreach (var val in selectedPlat.Valeurs)
+                            {
+                                <li class="list-group-item">Calories : <b>@val.Calories</b> kcal</li>
+                                <li class="list-group-item">Lipides : <b>@val.Lipides</b> g</li>
+                                <li class="list-group-item">Glucides : <b>@val.Glucides</b> g</li>
+                                <li class="list-group-item">Fibres : <b>@val.Fibres</b> g</li>
+                                <li class="list-group-item">Sucres : <b>@val.Sucres</b> g</li>
+                                <li class="list-group-item">Protéines : <b>@val.Proteines</b> g</li>
+                                <li class="list-group-item">Sodium : <b>@val.Sodium</b> mg</li>
+                                <li class="list-group-item">Potassium : <b>@val.Potassium</b> mg</li>
+                                <li class="list-group-item">Calcium : <b>@val.Calcium</b> mg</li>
+                                <li class="list-group-item">Fer : <b>@val.Fer</b> mg</li>
+                            }
+                        }
+                        else
+                        {
+                            <li class="list-group-item text-muted">Pas d'informations disponibles.</li>
+                        }
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @onclick="CloseModal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@code {
+    private List<Plat>? plats;
+    private Plat? selectedPlat;
+
+    protected override async Task OnInitializedAsync()
+    {
+        plats = await _context.Plats
+            .Include(p => p.Valeurs)
+            .ToListAsync();
+    }
+
+    private void OpenModal(Plat plat)
+    {
+        selectedPlat = plat;
+    }
+
+    private void CloseModal()
+    {
+        selectedPlat = null;
+    }
+}

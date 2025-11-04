@@ -1,0 +1,447 @@
+﻿@page "/admin"
+@inject Ihub.IhubDbContext _context
+@using Ihub.Models
+@using Microsoft.EntityFrameworkCore
+
+<div class="container my-5">
+    <h2 class="text-center mb-4"><i class="bi bi-gear-fill"></i> Espace Administrateur</h2>
+
+    <!-- Message de confirmation -->
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="alert alert-success text-center" role="alert">
+            @successMessage
+        </div>
+    }
+
+    <!-- Boutons d'action -->
+    <div class="d-flex justify-content-center gap-3 mb-4">
+        <button class="btn btn-success btn-lg rounded-pill" @onclick="@(() => SetAction("add"))">
+            <i class="bi bi-plus-circle"></i> Ajouter un menu
+        </button>
+        <button class="btn btn-warning btn-lg rounded-pill" @onclick="@(() => SetAction("edit"))">
+            <i class="bi bi-pencil-square"></i> Modifier un menu
+        </button>
+        <button class="btn btn-danger btn-lg rounded-pill" @onclick="@(() => SetAction("delete"))">
+            <i class="bi bi-trash"></i> Supprimer un menu
+        </button>
+    </div>
+
+    <div class="mt-5">
+        @if (currentAction == "add")
+        {
+            <h4><i class="bi bi-plus-circle"></i> Ajouter un plat</h4>
+
+            <EditForm Model="newPlat" OnValidSubmit="AddPlatAsync">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="mb-3">
+                    <label class="form-label">Nom du plat</label>
+                    <InputText @bind-Value="newPlat.Nom" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Ingrédients</label>
+                    <InputText @bind-Value="newPlat.Ingredients" class="form-control" />
+                </div>
+
+                <h5 class="mt-3">Valeurs nutritives</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Calories</label>
+                        <InputNumber TValue="decimal?" @bind-Value="newValeurs.Calories" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Lipides (g)</label>
+                        <InputNumber TValue="decimal?" @bind-Value="newValeurs.Lipides" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Saturés (g)</label>
+                        <InputNumber TValue="decimal?" @bind-Value="newValeurs.Satures" class="form-control" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Trans (g)</label>
+                        <InputNumber TValue="decimal?" @bind-Value="newValeurs.Trans" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Saturés+Trans (g)</label>
+                        <InputNumber TValue="decimal?" @bind-Value="newValeurs.SaturesEtTrans" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Glucides (g)</label>
+                        <InputNumber TValue="decimal?" @bind-Value="newValeurs.Glucides" class="form-control" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Fibres (g)</label>
+                        <InputNumber TValue="decimal?" @bind-Value="newValeurs.Fibres" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Sucres (g)</label>
+                        <InputNumber TValue="decimal?" @bind-Value="newValeurs.Sucres" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Protéines (g)</label>
+                        <InputNumber TValue="decimal?" @bind-Value="newValeurs.Proteines" class="form-control" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Cholestérol (mg)</label>
+                        <InputNumber TValue="decimal?" @bind-Value="newValeurs.Cholesterol" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Sodium (mg)</label>
+                        <InputNumber TValue="decimal?" @bind-Value="newValeurs.Sodium" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Potassium (mg)</label>
+                        <InputNumber TValue="decimal?" @bind-Value="newValeurs.Potassium" class="form-control" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Calcium (mg)</label>
+                        <InputNumber TValue="decimal?" @bind-Value="newValeurs.Calcium" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Fer (mg)</label>
+                        <InputNumber TValue="decimal?" @bind-Value="newValeurs.Fer" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> Ajouter
+                    </button>
+                    <button type="button" class="btn btn-secondary ms-2" @onclick="Cancel">
+                        <i class="bi bi-x-circle"></i> Annuler
+                    </button>
+                </div>
+            </EditForm>
+        }
+        else if (currentAction == "edit")
+        {
+            <h4><i class="bi bi-pencil-square"></i> Modifier un plat (sélectionnez)</h4>
+
+            @if (editPlat == null)
+            {
+                <ul class="list-group">
+                    @foreach (var plat in plats)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>@plat.Nom</strong>
+                                <div class="text-muted small">@plat.Ingredients</div>
+                            </div>
+                            <button class="btn btn-sm btn-warning" @onclick="() => StartEditAsync(plat.Id)">
+                                <i class="bi bi-pencil"></i> Modifier
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <h5 class="mt-3">Modifier : @editPlat.Nom</h5>
+
+                <EditForm Model="editPlat" OnValidSubmit="SaveEditAsync">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="mb-3">
+                        <label class="form-label">Nom du plat</label>
+                        <InputText @bind-Value="editPlat.Nom" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ingrédients</label>
+                        <InputText @bind-Value="editPlat.Ingredients" class="form-control" />
+                    </div>
+
+                    <h5 class="mt-3">Valeurs nutritives (édition)</h5>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Calories</label>
+                            <InputNumber TValue="decimal?" @bind-Value="editValeurs.Calories" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Lipides (g)</label>
+                            <InputNumber TValue="decimal?" @bind-Value="editValeurs.Lipides" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Saturés (g)</label>
+                            <InputNumber TValue="decimal?" @bind-Value="editValeurs.Satures" class="form-control" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Trans (g)</label>
+                            <InputNumber TValue="decimal?" @bind-Value="editValeurs.Trans" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Saturés+Trans (g)</label>
+                            <InputNumber TValue="decimal?" @bind-Value="editValeurs.SaturesEtTrans" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Glucides (g)</label>
+                            <InputNumber TValue="decimal?" @bind-Value="editValeurs.Glucides" class="form-control" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Fibres (g)</label>
+                            <InputNumber TValue="decimal?" @bind-Value="editValeurs.Fibres" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Sucres (g)</label>
+                            <InputNumber TValue="decimal?" @bind-Value="editValeurs.Sucres" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Protéines (g)</label>
+                            <InputNumber TValue="decimal?" @bind-Value="editValeurs.Proteines" class="form-control" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Cholestérol (mg)</label>
+                            <InputNumber TValue="decimal?" @bind-Value="editValeurs.Cholesterol" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Sodium (mg)</label>
+                            <InputNumber TValue="decimal?" @bind-Value="editValeurs.Sodium" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Potassium (mg)</label>
+                            <InputNumber TValue="decimal?" @bind-Value="editValeurs.Potassium" class="form-control" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Calcium (mg)</label>
+                            <InputNumber TValue="decimal?" @bind-Value="editValeurs.Calcium" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Fer (mg)</label>
+                            <InputNumber TValue="decimal?" @bind-Value="editValeurs.Fer" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-save"></i> Sauvegarder
+                        </button>
+                        <button type="button" class="btn btn-secondary ms-2" @onclick="Cancel">
+                            <i class="bi bi-x-circle"></i> Annuler
+                        </button>
+                    </div>
+                </EditForm>
+            }
+        }
+        else if (currentAction == "delete")
+        {
+            <h4><i class="bi bi-trash"></i> Supprimer un plat</h4>
+            <ul class="list-group">
+                @foreach (var plat in plats)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @plat.Nom
+                        <button class="btn btn-sm btn-danger" @onclick="() => DeletePlatAsync(plat.Id)">
+                            <i class="bi bi-trash3-fill"></i> Supprimer
+                        </button>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <div class="text-muted">Choisissez une action ci-dessus.</div>
+        }
+    </div>
+</div>
+
+@code {
+    private string? currentAction;
+    private List<Plat> plats = new();
+
+    private string? successMessage;
+
+    // add model
+    private Plat newPlat = new();
+    private ValeursNutritives newValeurs = new();
+
+    // edit model
+    private Plat? editPlat;
+    private ValeursNutritives editValeurs = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPlatsAsync();
+    }
+
+    private async Task LoadPlatsAsync()
+    {
+        plats = await _context.Plats.Include(p => p.Valeurs).ToListAsync();
+    }
+
+    private void SetAction(string action)
+    {
+        currentAction = action;
+        successMessage = null;
+        if (action == "add")
+        {
+            newPlat = new Plat();
+            newValeurs = new ValeursNutritives();
+        }
+        else if (action == "edit")
+        {
+            editPlat = null;
+            editValeurs = new ValeursNutritives();
+        }
+    }
+
+    private void Cancel()
+    {
+        currentAction = null;
+        editPlat = null;
+    }
+
+    // ---------- ADD ----------
+    private async Task AddPlatAsync()
+    {
+        var platEntity = new Plat
+            {
+                Nom = newPlat.Nom?.Trim() ?? string.Empty,
+                Ingredients = newPlat.Ingredients?.Trim() ?? string.Empty,
+                Valeurs = new List<ValeursNutritives>()
+            };
+
+        var v = new ValeursNutritives
+            {
+                Calories = newValeurs.Calories,
+                Lipides = newValeurs.Lipides,
+                Satures = newValeurs.Satures,
+                Trans = newValeurs.Trans,
+                SaturesEtTrans = newValeurs.SaturesEtTrans,
+                Glucides = newValeurs.Glucides,
+                Fibres = newValeurs.Fibres,
+                Sucres = newValeurs.Sucres,
+                Proteines = newValeurs.Proteines,
+                Cholesterol = newValeurs.Cholesterol,
+                Sodium = newValeurs.Sodium,
+                Potassium = newValeurs.Potassium,
+                Calcium = newValeurs.Calcium,
+                Fer = newValeurs.Fer
+            };
+
+        platEntity.Valeurs.Add(v);
+
+        _context.Plats.Add(platEntity);
+        await _context.SaveChangesAsync();
+
+        await LoadPlatsAsync();
+
+        successMessage = "<i class='bi bi-check-circle-fill'></i> Plat ajouté avec succès !";
+
+        newPlat = new Plat();
+        newValeurs = new ValeursNutritives();
+        currentAction = null;
+    }
+
+    // ---------- EDIT ----------
+    private async Task StartEditAsync(int id)
+    {
+        var plat = await _context.Plats.Include(p => p.Valeurs).FirstOrDefaultAsync(p => p.Id == id);
+        if (plat == null) return;
+
+        editPlat = new Plat
+            {
+                Id = plat.Id,
+                Nom = plat.Nom,
+                Ingredients = plat.Ingredients
+            };
+
+        var val = plat.Valeurs?.FirstOrDefault();
+        if (val != null)
+        {
+            editValeurs = new ValeursNutritives
+                {
+                    Id = val.Id,
+                    PlatId = val.PlatId,
+                    Calories = val.Calories,
+                    Lipides = val.Lipides,
+                    Satures = val.Satures,
+                    Trans = val.Trans,
+                    SaturesEtTrans = val.SaturesEtTrans,
+                    Glucides = val.Glucides,
+                    Fibres = val.Fibres,
+                    Sucres = val.Sucres,
+                    Proteines = val.Proteines,
+                    Cholesterol = val.Cholesterol,
+                    Sodium = val.Sodium,
+                    Potassium = val.Potassium,
+                    Calcium = val.Calcium,
+                    Fer = val.Fer
+                };
+        }
+        else
+        {
+            editValeurs = new ValeursNutritives();
+        }
+
+        currentAction = "edit";
+    }
+
+    private async Task SaveEditAsync()
+    {
+        if (editPlat == null) return;
+
+        var plat = await _context.Plats.Include(p => p.Valeurs).FirstOrDefaultAsync(p => p.Id == editPlat.Id);
+        if (plat == null) return;
+
+        plat.Nom = editPlat.Nom?.Trim() ?? string.Empty;
+        plat.Ingredients = editPlat.Ingredients?.Trim() ?? string.Empty;
+
+        var val = plat.Valeurs.FirstOrDefault();
+        if (val == null)
+        {
+            val = new ValeursNutritives();
+            plat.Valeurs.Add(val);
+        }
+
+        val.Calories = editValeurs.Calories;
+        val.Lipides = editValeurs.Lipides;
+        val.Satures = editValeurs.Satures;
+        val.Trans = editValeurs.Trans;
+        val.SaturesEtTrans = editValeurs.SaturesEtTrans;
+        val.Glucides = editValeurs.Glucides;
+        val.Fibres = editValeurs.Fibres;
+        val.Sucres = editValeurs.Sucres;
+        val.Proteines = editValeurs.Proteines;
+        val.Cholesterol = editValeurs.Cholesterol;
+        val.Sodium = editValeurs.Sodium;
+        val.Potassium = editValeurs.Potassium;
+        val.Calcium = editValeurs.Calcium;
+        val.Fer = editValeurs.Fer;
+
+        await _context.SaveChangesAsync();
+        await LoadPlatsAsync();
+
+        successMessage = "<i class='bi bi-pencil-square'></i> Plat modifié avec succès !";
+
+        editPlat = null;
+        editValeurs = new ValeursNutritives();
+        currentAction = null;
+    }
+
+    // ---------- DELETE ----------
+    private async Task DeletePlatAsync(int id)
+    {
+        var plat = await _context.Plats.Include(p => p.Valeurs).FirstOrDefaultAsync(p => p.Id == id);
+        if (plat == null) return;
+
+        _context.ValeursNutritives.RemoveRange(plat.Valeurs);
+        _context.Plats.Remove(plat);
+        await _context.SaveChangesAsync();
+
+        await LoadPlatsAsync();
+        successMessage = "<i class='bi bi-trash3-fill'></i> Plat supprimé avec succès !";
+        currentAction = null;
+    }
+}

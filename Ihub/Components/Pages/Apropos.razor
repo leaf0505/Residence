@@ -1,0 +1,83 @@
+﻿@page "/apropos"
+
+<!-- En-tête -->
+<div class="text-center my-5 fade-in">
+    <i class="bi bi-house-heart-fill display-2 text-danger"></i>
+    <h2 class="display-4 fw-bold mt-3 text-dark">À propos</h2>
+    <div class="mx-auto mt-2" style="width: 80px; height: 4px; background: linear-gradient(90deg, #dc3545, #ff6f61); border-radius: 2px;"></div>
+</div>
+
+<!-- Présentation -->
+<div class="container mb-5 fade-in">
+    <p class="fs-5 mb-4 text-dark lh-lg">
+        La création de ce site web est le fruit d'un travail collaboratif multisectoriel de plusieurs personnes étudiantes de l'université de Moncton. Cette étude expérientielle très originale a réuni des personnes étudiantes de nutrition, et d'informatique.
+
+    </p>
+    <p class="fs-5 mb-4 text-dark lh-lg">
+        Durant deux sessions (automne 2024 et hiver 2025), près de 30 personnes ont collaboré autour de cette étude sur l'analyse et la collecte de valeurs nutritives des produits alimentaires à la cafétéria de La Résidence Castel des flots bleu de Cap-Pelé.
+
+    </p>
+    <p class="fs-5 text-dark lh-lg">
+        La supervision du projet a été assurée par les professeurs Éric Hervet, directeur du département d'informatique, Étienne Dako de l'École des sciences des aliments, de nutrition et d'études familiales et directeur du Centre de recherche sur les aliments (CRA), et Hazouz Bezaz, responsable du Bureau de l'apprentissage expérientiel (BAE).
+
+    </p>
+    <p class="fs-5 text-dark lh-lg">
+        Ce projet est financé en partie par l'initiative d'apprentissage innovant intégré au travail du gouvernement du Canada et du carrefour de l'innovation iHUB d'ECAIT Canada, et par le Bureau de l'apprentissage expérientiel sous l'initiative d'Avenir NB international.
+
+    </p>
+</div>
+
+
+<!-- Contributeurs -->
+<div class="container mb-5">
+    <h3 class="text-center fw-bold mb-4">
+        Liste des personnes étudiantes ayant contribué au site web de la Résidence Castel des flots bleus :
+    </h3>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var etu in etudiants)
+        {
+            <div class="col">
+                <div class="card student-card text-center shadow-sm">
+                    <div class="card-body">
+                        <h5 class="fw-bold">@etu.Nom</h5>
+                        <p class="text-muted mb-0">@etu.Programme</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    public class Etudiant
+    {
+        public string Nom { get; set; } = "";
+        public string Programme { get; set; } = "";
+    }
+
+    private List<Etudiant> etudiants = new()
+    {
+        new Etudiant { Nom = "Rosalie Bonenfant", Programme = "B.Sc. Nutrition" },
+        new Etudiant { Nom = "Cameron Martin", Programme = "B.Sc. Nutrition" },
+        new Etudiant { Nom = "Gabrielle Daigle", Programme = "B.Sc. Nutrition" },
+        new Etudiant { Nom = "Sylvie Dupuis", Programme = "B.Sc. Nutrition" },
+        new Etudiant { Nom = "Madison Fergusson", Programme = "B.Sc. Nutrition" },
+        new Etudiant { Nom = "Elizabeth Galipeau", Programme = "B.Sc. Nutrition" },
+        new Etudiant { Nom = "Sadry Hajri", Programme = "B.Sc. Nutrition" },
+        new Etudiant { Nom = "Julien Jacob", Programme = "B.Sc. Nutrition" },
+        new Etudiant { Nom = "Nelly Colombe Kaneza", Programme = "B.Sc. Nutrition" },
+        new Etudiant { Nom = "Adele Landry", Programme = "B.Sc. Nutrition" },
+        new Etudiant { Nom = "Emma Plante", Programme = "B.Sc. Nutrition" },
+        new Etudiant { Nom = "Janica LeClair", Programme = "B.Sc. Nutrition" },
+        new Etudiant { Nom = "Mame Codou N'Diaye Epouse Camara", Programme = "B.Sc. Nutrition" },
+        new Etudiant { Nom = "Gabrielle Roy", Programme = "B.Sc. Nutrition" },
+        new Etudiant { Nom = "Camille Toupin", Programme = "B.Sc. Nutrition" },
+        new Etudiant { Nom = "Dyhia Hamouche", Programme = "B. informatique appliqué coop" },
+        new Etudiant { Nom = "EAmatullah Imane Kenza Lankoande", Programme = "Sc. majeure en informatique" },
+        new Etudiant { Nom = "Loïc Mutina", Programme = "B. en informatique appliqué" },
+        new Etudiant { Nom = "Wassila Berber", Programme = "M.Sc. Nutrition-alimentation" },
+        new Etudiant { Nom = "Daya Khelifa", Programme = "M.Sc. Nutrition-alimentation" },
+
+    };
+}
